@@ -326,7 +326,7 @@ body{
 
     <button id="next-page">→</button>
 
-    <a href="./Bone_vermelho.pdf" download="Bone_vermelho.pdf">
+    <a id="download-link" href="./Bone_vermelho.pdf" download="Bone_vermelho.pdf">
       ⬇️ Download PDF
     </a>
 
@@ -370,7 +370,10 @@ body{
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-const URL_PDF = './bone_vermelho.pdf';
+/* Nome do ficheiro PDF (escrito uma só vez; respeita maiúsculas) */
+const URL_PDF = './Bone_vermelho.pdf';
+
+document.getElementById('download-link').href = URL_PDF;
 
 const canvas = document.getElementById('pdf-canvas');
 const ctx = canvas.getContext('2d');
@@ -657,12 +660,12 @@ function clearSearch(){
 
 /* CONTAR DOWNLOADS */
 
-document.querySelector('a[download]').addEventListener('click', () => {
+document.getElementById('download-link').addEventListener('click', () => {
 
   if (window.goatcounter && window.goatcounter.count) {
 
     window.goatcounter.count({
-      path: 'download-bone_vermelho-pdf',
+      path: 'download-bone-vermelho-pdf',
       title: 'Download do PDF - Boné Vermelho',
       event: true
     });
