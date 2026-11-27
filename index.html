@@ -14,7 +14,7 @@
 data-id="e7a29e89-effa-49c1-8723-d4f954930e9a"
 data-utcoffset="0"></script>
 
-<!-- GoatCounter: visitas e downloads (troque "jomaro" pelo seu código, se for outro) -->
+<!-- GoatCounter: visitas e downloads -->
 <script data-goatcounter="https://jomaro.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 
@@ -217,6 +217,7 @@ body{
   display:flex;
   justify-content:center;
   align-items:flex-start;
+  overflow:auto;
 }
 
 #pdf-canvas{
@@ -325,7 +326,7 @@ body{
 
     <button id="next-page">→</button>
 
-    <a href="./Jomaro%20Cabrela_Bone%20vermelho_2026_LR.pdf" download="Jomaro Cabrela_Bone vermelho_2026_LR.pdf">
+    <a href="./bone-vermelho.pdf" download="Jomaro Cabrela_Bone vermelho_2026_LR.pdf">
       ⬇️ Download PDF
     </a>
 
@@ -350,7 +351,7 @@ body{
 
       <div class="spinner"></div>
 
-      <p>Jomaro Cabrela_Bone vermelho_2026_LR</p>
+      <p>Boné Vermelho</p>
 
     </div>
 
@@ -369,7 +370,7 @@ body{
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-const URL_PDF = './Jomaro%20Cabrela_Bone%20vermelho_2026_LR.pdf';
+const URL_PDF = './bone-vermelho.pdf';
 
 const canvas = document.getElementById('pdf-canvas');
 const ctx = canvas.getContext('2d');
@@ -411,7 +412,9 @@ async function loadPDF(url){
   }catch(e){
 
     loadingEl.innerHTML =
-      '<h2>❌ Erro ao carregar PDF</h2>';
+      '<h2>❌ Erro ao carregar PDF</h2>' +
+      '<p style="margin-top:10px">' + (e.message || e) + '</p>' +
+      '<p style="margin-top:10px;font-size:13px">Ficheiro esperado: <code>' + url + '</code></p>';
 
     console.error(e);
   }
@@ -442,9 +445,11 @@ async function renderPage(num){
 
   if(pageNumPending !== null){
 
-    renderPage(pageNumPending);
+    const pending = pageNumPending;
 
     pageNumPending = null;
+
+    renderPage(pending);
   }
 }
 
@@ -464,7 +469,7 @@ function queueRenderPage(num){
 
 document.getElementById('prev-page').onclick = ()=>{
 
-  if(pageNum <= 1) return;
+  if(!pdfDoc || pageNum <= 1) return;
 
   pageNum--;
 
@@ -473,7 +478,7 @@ document.getElementById('prev-page').onclick = ()=>{
 
 document.getElementById('next-page').onclick = ()=>{
 
-  if(pageNum >= pdfDoc.numPages) return;
+  if(!pdfDoc || pageNum >= pdfDoc.numPages) return;
 
   pageNum++;
 
@@ -484,18 +489,22 @@ document.getElementById('next-page').onclick = ()=>{
 
 document.getElementById('zoom-in').onclick = ()=>{
 
+  if(!pdfDoc) return;
+
   scale += 0.25;
 
-  renderPage(pageNum);
+  queueRenderPage(pageNum);
 };
 
 document.getElementById('zoom-out').onclick = ()=>{
+
+  if(!pdfDoc) return;
 
   if(scale > 0.5){
 
     scale -= 0.25;
 
-    renderPage(pageNum);
+    queueRenderPage(pageNum);
   }
 };
 
@@ -643,7 +652,7 @@ function clearSearch(){
 
   resultsEl.innerHTML = '';
 
-  renderPage(pageNum);
+  if(pdfDoc) renderPage(pageNum);
 }
 
 /* CONTAR DOWNLOADS */
@@ -653,8 +662,8 @@ document.querySelector('a[download]').addEventListener('click', () => {
   if (window.goatcounter && window.goatcounter.count) {
 
     window.goatcounter.count({
-      path: 'download-poemas-pdf',
-      title: 'Download do PDF',
+      path: 'download-bone-vermelho-pdf',
+      title: 'Download do PDF - Boné Vermelho',
       event: true
     });
   }
